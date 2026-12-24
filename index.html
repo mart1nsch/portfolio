@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Martin Schneider</title>
+<meta name="description" content="Portfólio de Martin Schneider, desenvolvedor.">
+<meta name="theme-color" content="#030706">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Texturina:wght@600&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=9">
+<script defer src="js/scene.js?v=9"></script>
+<script defer src="js/titles.js?v=9"></script>
+<script defer src="js/deck.js?v=9"></script>
+<script defer src="js/main.js?v=9"></script>
+</head>
+<body>
+<a class="skip" href="#projetos">Pular para os projetos</a>
+
+<div class="dots" id="dots" role="navigation" aria-label="Slides"></div>
+
+<header class="hero slide" id="inicio" data-name="Início">
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <nav class="nav" aria-label="Principal">
+    <a href="#projetos">Projetos</a>
+    <a href="#stack">Stack</a>
+    <a href="#contato">Contato</a>
+  </nav>
+
+  <div class="intro">
+    <h1>Martin Schneider</h1>
+    <p>Desenvolvedor. Construo sistemas sólidos e respondo por cada linha deles.</p>
+  </div>
+
+  <div class="console">
+    <p class="reply" id="reply" role="status">Digite um comando ou escolha um abaixo.</p>
+    <form class="prompt" id="prompt" autocomplete="off">
+      <label for="cmd"><span aria-hidden="true">&gt;</span><span class="sr">Digite um comando</span></label>
+      <input id="cmd" type="text" placeholder="/projetos" spellcheck="false" autocapitalize="none">
+      <button type="submit">Executar</button>
+    </form>
+    <div class="cmds" id="cmds"></div>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="t-projetos">
+    <h2 class="sr" id="t-projetos">Projetos</h2>
+    <div id="works"></div>
+  </section>
+
+  <section class="kit slide" id="stack" data-name="Stack" aria-labelledby="t-stack">
+    <canvas class="back" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="terminal">
+        <p class="ask"><b>&gt;</b> <span class="typed">/stack</span></p>
+        <h2 id="t-stack">Stack</h2>
+        <ul id="areas"></ul>
+        <p class="ask"><b>&gt;</b> <a id="padroes" href="padroes/">/padroes</a> <span class="hint">os padrões que uso, em detalhe</span><i class="caret"></i></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="gate slide" id="contato" data-name="Contato">
+  <div class="wrap">
+    <h2>Fale comigo</h2>
+    <p class="lead">Tem um projeto ou uma vaga? Escreva.</p>
+    <!-- Trocar pelos endereços reais -->
+    <ul class="links">
+      <li><a href="#contato">E-mail</a></li>
+      <li><a href="#contato">GitHub</a></li>
+      <li><a href="#contato">LinkedIn</a></li>
+    </ul>
+  </div>
+  <canvas id="horizon" aria-hidden="true"></canvas>
+</footer>
+</body>
+</html>

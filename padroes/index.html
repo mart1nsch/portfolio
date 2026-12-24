@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Padrões | Martin Schneider</title>
+<meta name="description" content="Padrões de projeto e arquitetura que Martin Schneider usa: o problema, o código e quando não usar.">
+<meta name="theme-color" content="#030706">
+<script>
+// quem chega pelo buraco negro começa no escuro; o js/padroes.js abre a cena
+try { if (sessionStorage.getItem('tunel')) document.documentElement.classList.add('entering'); } catch {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Texturina:wght@600&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=9">
+<link rel="stylesheet" href="../css/padroes.css?v=9">
+<script defer src="../js/scene.js?v=9"></script>
+<script defer src="../js/titles.js?v=9"></script>
+<script defer src="../js/padroes.js?v=9"></script>
+</head>
+<body class="doc">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="top">
+  <canvas class="back" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <a class="home" href="../#stack">Voltar ao site</a>
+    <h1>Padrões</h1>
+    <p class="lead">Os padrões que uso, o problema que cada um resolve e quando prefiro deixar de lado.</p>
+  </div>
+</header>
+
+<div class="wrap body">
+  <!-- o índice é montado a partir das seções e artigos abaixo -->
+  <details class="index" id="indice">
+    <summary>Índice: <span id="aqui"></span></summary>
+    <nav aria-label="Padrões"></nav>
+  </details>
+
+  <!--
+    Para adicionar um padrão, copie um <article> inteiro e troque o id e os textos.
+    Para um tema novo, copie uma <section>.
+  -->
+  <main id="conteudo" tabindex="-1">
+
+    <section>
+      <h2>Projeto de código</h2>
+
+      <article id="strategy">
+        <h3>Strategy</h3>
+        <p class="gist">Cada variação de uma regra vira uma peça separada, e o código escolhe qual usar.</p>
+
+        <h4>O problema</h4>
+        <p>A mesma operação tem várias regras possíveis, e a escolha fica num <code>if/else</code> que cresce a cada pedido novo. Mexer em um caso arrisca quebrar os outros, e testar um deles exige passar por todos.</p>
+
+        <h4>Como uso</h4>
+        <p class="sample">Texto de exemplo. Conte aqui o caso real: qual era o sistema, o que doía antes e o que melhorou depois.</p>
+
+        <h4>No código</h4>
+<pre tabindex="0" aria-label="Exemplo de código de Strategy"><code>type Frete = (pedido: Pedido) =&gt; number;
+
+const fretes: Record&lt;string, Frete&gt; = {
+  retirada: () =&gt; 0,
+  padrao:   p =&gt; 12 + p.peso * 1.5,
+  expresso: p =&gt; 25 + p.peso * 3,
+};
+
+function calcularFrete(pedido: Pedido) {
+  const regra = fretes[pedido.entrega];
+  if (!regra) throw new Error(`Entrega desconhecida: ${pedido.entrega}`);
+  return regra(pedido);
+}</code></pre>
+        <p>Uma entrega nova é uma linha nova na tabela. <code>calcularFrete</code> não muda, e cada regra pode ser testada sozinha.</p>
+
+        <h4>Quando não usar</h4>
+        <p>Com dois casos que quase nunca mudam, um <code>if</code> é mais fácil de ler. O padrão se paga quando as variações crescem ou quando a escolha acontece em tempo de execução.</p>
+      </article>
+    </section>
+
+    <section>
+      <h2>Arquitetura</h2>
+
+      <article id="repository">
+        <h3>Repository</h3>
+        <p class="gist">A regra de negócio pede e guarda objetos sem saber de onde eles vêm.</p>
+
+        <h4>O problema</h4>
+        <p>Consultas ao banco espalhadas pela regra de negócio. A mesma busca aparece escrita de três jeitos, uma mudança de coluna atinge arquivos demais, e testar uma regra simples exige um banco no ar.</p>
+
+        <h4>Como uso</h4>
+        <p class="sample">Texto de exemplo. Conte aqui o caso real: qual era o sistema, o que doía antes e o que melhorou depois.</p>
+
+        <h4>No código</h4>
+<pre tabindex="0" aria-label="Exemplo de código de Repository"><code>interface Pedidos {
+  porId(id: string): Promise&lt;Pedido | null&gt;;
+  salvar(pedido: Pedido): Promise&lt;void&gt;;
+}
+
+async function cancelarPedido(id: string, pedidos: Pedidos) {
+  const pedido = await pedidos.porId(id);
+  if (!pedido) throw new Error('Pedido não encontrado');
+
+  pedido.cancelar();
+  await pedidos.salvar(pedido);
+}</code></pre>
+        <p><code>cancelarPedido</code> depende só da interface. Em produção ela é atendida pelo banco; no teste, por uma lista em memória.</p>
+
+        <h4>Quando não usar</h4>
+        <p>Num cadastro simples, em que o ORM já entrega busca e gravação prontas, a camada extra só repassa chamadas. Também evito o repositório genérico, com os mesmos métodos para tudo: ele esconde as consultas que importam.</p>
+      </article>
+    </section>
+  </main>
+</div>
+</body>
+</html>
