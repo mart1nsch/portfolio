@@ -55,7 +55,10 @@ h1{font-size:clamp(80px,8.8vw,150px);max-width:5em;color:var(--steel)}
 .slide{min-height:100svh;scroll-snap-align:start;scroll-snap-stop:always}
 .slide[tabindex="-1"]{outline:0}
 .hall,.kit{display:grid;align-items:center;padding-block:48px}
-.dots{position:fixed;z-index:5;right:12px;top:50%;translate:0 -50%;display:grid}
+/* só aparecem durante a rolagem, com o mouse por perto ou pelo teclado */
+.dots{position:fixed;z-index:5;right:0;top:50%;translate:0 -50%;display:grid;padding:32px 12px 32px 24px;opacity:0;transition:opacity .5s ease-out}
+.dots.show,.dots:hover,.dots:has(:focus-visible){opacity:1;transition-duration:.15s}
+@media(hover:none){.dots:not(.show){pointer-events:none}}
 .dots button{position:relative;width:44px;height:36px;border:0;background:none;padding:0;cursor:pointer;color:var(--steel)}
 .dots button::before{content:"";position:absolute;right:12px;top:14px;width:8px;height:8px;background:var(--moss);box-shadow:0 0 0 4px var(--void)}
 .dots button:hover::before{background:var(--steel)}

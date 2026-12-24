@@ -14,6 +14,13 @@ const Deck = (() => {
   // quem sai só apaga depois de sair da tela
   const clean = () => slides.forEach((s, n) => { if (n !== now) s.classList.remove('on'); });
 
+  // mostra os marcadores e esconde um pouco depois de a rolagem parar
+  let hide;
+  function peek() {
+    dots[0].parentElement.classList.add('show');
+    clearTimeout(hide); hide = setTimeout(() => dots[0].parentElement.classList.remove('show'), 900);
+  }
+
   function mark(i) {
     now = i;
     slides[i].classList.add('on');
@@ -95,7 +102,8 @@ const Deck = (() => {
     document.fonts.ready.then(fit);
     let t, rest;
     addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const keep = now; fit(); if (on && !moving) jump(slides[keep].offsetTop); }, 120); });
-    addEventListener('scroll', () => { 
+    addEventListener('scroll', () => {
+      peek();
       if (moving) return;
       const n = nearest(); if (n !== now) mark(n);
       clearTimeout(rest); rest = setTimeout(settle, 160);
