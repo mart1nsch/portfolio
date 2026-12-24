@@ -23,6 +23,9 @@ const Titles = (() => {
 
   function paint() {
     if (!ready) return;
+    // o h1 usa o mesmo pixel dos h3: com pixel maior as curvas somem e parece outra fonte
+    const size = fs => fs > 88 ? 4 : fs > 54 ? 3 : 2, h3 = document.querySelector('h3');
+    const fine = h3 ? size(parseFloat(getComputedStyle(h3).fontSize)) : 2;
     for (const t of document.querySelectorAll('h1,h2:not(.sr),h3')) {
       if (!t.querySelector('.px')) {
         const words = t.textContent.trim().split(/\s+/);
@@ -34,7 +37,7 @@ const Titles = (() => {
         }));
       }
       const css = getComputedStyle(t), fs = parseFloat(css.fontSize);
-      const cell = fs > 88 ? 4 : fs > 54 ? 3 : 2;
+      const cell = t.tagName === 'H1' ? fine : size(fs);
       for (const s of t.querySelectorAll('.px')) draw(s, fs, cell, css.color, parseFloat(css.lineHeight));
     }
   }

@@ -29,7 +29,7 @@ const Scene = (() => {
   // linha do tempo, em segundos: matéria cai até 0.95, clarão, o buraco abre até 2.0
   const FLASH = .95, OPEN = 1.1, END = 2.8;
   let cv, ctx, img, dist, ang, W, H, g, dust = [], stars = [];
-  let clock = END, time = 0, flare = 0;
+  let clock = END, time = 0;
 
   function build() {
     const box = cv.parentElement, w = box.clientWidth, h = box.clientHeight, small = w <= 1080;
@@ -64,9 +64,8 @@ const Scene = (() => {
 
   function draw() {
     const D = img.data;
-    let R = g.R, boost = flare, flash = 0, wave = -1, wl = 0;
-    if (clock < 0) R *= Math.max(0, 1 - ((clock + .6) / .6) ** 2);
-    else if (clock < FLASH) R = 0;
+    let R = g.R, boost = 0, flash = 0, wave = -1, wl = 0;
+    if (clock < FLASH) R = 0;
     else if (clock < END) {
       const k = Math.min(1, Math.max(0, (clock - FLASH) / OPEN)), z = k - 1;
       R *= Math.max(0, 1 + 2.7 * z ** 3 + 1.7 * z ** 2);
@@ -74,7 +73,7 @@ const Scene = (() => {
       flash = Math.max(0, 1 - (clock - FLASH) / .45);
       wave = (clock - FLASH) * W * .62; wl = .55 * Math.max(0, 1 - (clock - FLASH) / 1.6);
     }
-    const seed = clock >= 0 && clock < FLASH ? (clock / FLASH) ** 3 : 0;
+    const seed = clock < FLASH ? (clock / FLASH) ** 3 : 0;
     const rays = R > .5;
     for (let i = 0, y = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
       const d = dist[i];
@@ -91,7 +90,7 @@ const Scene = (() => {
       if (R > 1 && Math.hypot(s.x - g.cx, s.y - g.cy) < R * 1.5) continue;
       dot(s.x, s.y, s.lit && Math.sin(time * 1.4 + s.p) > .3 ? '#4c8259' : '#143425');
     }
-    if (clock >= 0 && clock < FLASH) { // toda a matéria cai para um ponto
+    if (clock < FLASH) { // toda a matéria cai para um ponto
       const k = clock / FLASH;
       dust.forEach((p, i) => {
         const far = W * (.25 + hash(i + 200) * .75);
@@ -112,11 +111,10 @@ const Scene = (() => {
   function step(dt) {
     const wasIntro = clock < END;
     if (wasIntro) clock += dt;
-    time += dt * (1 + flare * 3 + (wasIntro ? 1.5 : 0));
-    flare = Math.max(0, flare - dt * .9);
+    time += dt * (wasIntro ? 2.5 : 1);
     for (const p of dust) {
       p.a += dt * p.s * 1.5 / p.q ** 1.5;
-      p.q -= dt * (.05 + .16 / p.q) * p.s * (1 + flare * 5);
+      p.q -= dt * (.05 + .16 / p.q) * p.s;
       if (p.q < 1.02) { p.q = 3 + Math.random() * 1.6; p.a = Math.random() * TAU; }
     }
     draw();
@@ -320,8 +318,6 @@ const Scene = (() => {
 
   return {
     start, cover, horizon, hole, glow, swallow, emerge,
-    hold: v => { held = v; },
-    flare: () => { if (!still) flare = 1; },
-    collapse: () => { if (!still) clock = -.6; }
+    hold: v => { held = v; }
   };
 })();

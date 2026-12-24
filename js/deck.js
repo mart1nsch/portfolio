@@ -141,8 +141,7 @@ const Deck = (() => {
       const n = nearest(); if (n !== now) mark(n);
       clearTimeout(rest); rest = setTimeout(() => {
         // rolagem que não veio daqui (busca na página, foco) também termina alinhada
-        const typing = document.activeElement?.matches('input');
-        if (on && !typing && Math.abs(slides[now].offsetTop - scrollY) > 2) to(now); else settle();
+        if (on && Math.abs(slides[now].offsetTop - scrollY) > 2) to(now); else settle();
       }, 160);
     }, { passive: true });
     if (!still) addEventListener('wheel', wheel, { passive: false });

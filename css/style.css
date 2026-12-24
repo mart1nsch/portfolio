@@ -37,21 +37,6 @@ a{color:inherit;text-underline-offset:5px;text-decoration-thickness:2px}
 h1{font-size:clamp(80px,8.8vw,150px);max-width:5em;color:var(--steel)}
 .intro p{margin-top:36px;max-width:36ch;font-size:18px}
 
-/* prompt */
-.console{position:relative;width:min(680px,100%)}
-.reply{height:56px;padding:0 0 12px;display:flex;align-items:end;line-height:1.35}
-.prompt{display:flex;align-items:center;margin:0 var(--px);background:var(--void);box-shadow:0 calc(-1*var(--px)) var(--moss),0 var(--px) var(--moss),calc(-1*var(--px)) 0 var(--moss),var(--px) 0 var(--moss)}
-.prompt:focus-within{--moss:var(--brass)}
-.prompt label{padding-left:16px;color:var(--brass);font-weight:600}
-.prompt input{flex:1;height:52px;border:0;background:none;color:var(--steel);font:inherit;padding:0 12px;outline:0;caret-color:var(--brass)}
-.prompt input::placeholder{color:#8ea596}
-.prompt button{align-self:stretch;border:0;background:var(--fold);color:var(--steel);font:600 16px var(--mono);padding:0 20px;cursor:pointer}
-.prompt button:hover{background:var(--brass);color:var(--ink)}
-.cmds{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
-.cmds button{border:0;background:none;color:var(--steel);font:inherit;padding:0;min-height:44px;cursor:pointer}
-.cmds button:hover,.cmds .hit{color:var(--brass)}
-.cmds .miss{opacity:.45}
-
 /* slides */
 .slide{min-height:100svh}
 .deck .slide{min-height:100dvh}
@@ -69,16 +54,17 @@ h1{font-size:clamp(80px,8.8vw,150px);max-width:5em;color:var(--steel)}
 .dots button:hover span,.dots button:focus-visible span{opacity:1}
 
 /* projetos */
-.work{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;text-decoration:none}
+.work{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .work .count{margin:0 0 20px}
 .hall:nth-child(even) .work>canvas{order:2}
 .hall:nth-child(even) .work{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
 .work>canvas{width:100%;height:auto;max-height:76svh;object-fit:cover;outline:var(--px) solid var(--fold);outline-offset:calc(-1*var(--px))}
-a.work:hover>canvas,a.work:focus-visible>canvas{outline-color:var(--brass)}
 .work h3{font-size:clamp(38px,4vw,60px)}
 .work p{margin-top:18px;max-width:42ch}
 .work h3+p{margin-top:26px}
 .work .tech{color:var(--brass)}
+.work .see{display:inline-block;margin-top:8px;padding-block:10px}
+.work .see:hover{color:var(--brass)}
 
 /* stack */
 .kit{position:relative;isolation:isolate;overflow:hidden}
@@ -105,7 +91,7 @@ a.work:hover>canvas,a.work:focus-visible>canvas{outline-color:var(--brass)}
 /* entrada: o texto surge quando a onda de choque passa por ele */
 @media(prefers-reduced-motion:no-preference){
   h1{animation:arrive .9s cubic-bezier(.16,1,.3,1) 1.3s backwards}
-  .intro p,.nav,.console{animation:appear .8s ease-out 1.7s backwards}
+  .intro p,.nav{animation:appear .8s ease-out 1.7s backwards}
 }
 @keyframes arrive{from{opacity:0;transform:translate3d(48px,0,0)}}
 @keyframes appear{from{opacity:0}}
@@ -132,7 +118,6 @@ a.work:hover>canvas,a.work:focus-visible>canvas{outline-color:var(--brass)}
   :root{--px:3px}
   h1{font-size:clamp(54px,16vw,104px)}
   .intro p{font-size:16px;margin-top:22px}
-  .prompt button{padding-inline:14px}
   .work,.hall:nth-child(even) .work{grid-template-columns:minmax(0,1fr)}
   .hall:nth-child(even) .work>canvas{order:0}
   .kit{padding-block:28px}
@@ -147,7 +132,12 @@ a.work:hover>canvas,a.work:focus-visible>canvas{outline-color:var(--brass)}
 /* celular baixo: tudo ainda cabe em uma tela */
 @media(max-width:760px) and (max-height:730px){
   .hero{min-height:max(100svh,540px);padding-bottom:12px}
-  .kit{padding-block:20px}
+  .kit,.hall{padding-block:20px}
+  .work{gap:18px}
+  .work>canvas{max-height:28svh}
+  .work .count{margin-bottom:10px}
+  .work h3{font-size:34px}
+  .work p,.work h3+p{margin-top:12px;line-height:1.5}
   .terminal{padding:12px 16px}
   .terminal h2{margin-bottom:10px;font-size:36px}
   .terminal ul{gap:6px;margin-bottom:4px}
