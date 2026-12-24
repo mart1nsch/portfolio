@@ -1,11 +1,12 @@
-// Rolagem em slides: cada gesto de rolagem (ou tecla) avança um slide.
-// No toque quem encaixa é o scroll-snap do CSS. Se algum slide não couber na tela,
+// Rolagem em slides: cada gesto (roda, tecla ou dedo) avança um slide.
+// No toque a página acompanha o dedo e termina no slide vizinho; o navegador não rola
+// sozinho, senão a barra de endereço encolhe no meio do gesto e muda a altura da tela. Se algum slide não couber na tela,
 // a classe "deck" sai e a página volta à rolagem comum.
 const Deck = (() => {
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const TIME = 800;
-  let slides = [], dots = [], now = 0, moving = false, on = false;
+  let slides = [], dots = [], now = 0, moving = false, on = false, raf;
 
   const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
   const jump = y => scrollTo({ top: y, behavior: 'instant' });
@@ -33,25 +34,24 @@ const Deck = (() => {
     history.replaceState(null, '', now ? '#' + slides[now].id : location.pathname + location.search);
   }
 
-  function to(i) {
+  function to(i, touch) {
     i = Math.max(0, Math.min(slides.length - 1, i));
     if (moving) return;
     const from = scrollY, dist = slides[i].offsetTop - from;
-    if (Math.abs(dist) < 2 || still) { jump(slides[i].offsetTop); mark(i); return settle(); }
+    if (Math.abs(dist) < 2 || still) { jump(slides[i].offsetTop); mark(i); Scene.hold(false); return settle(); }
     moving = true; Scene.hold(true); mark(i);
-    root.style.scrollSnapType = 'none'; // o snap brigaria com a animação
-    const time = TIME + Math.min(500, Math.max(0, Math.abs(dist) / innerHeight - 1) * 130);
+    const time = touch ? 460 : TIME + Math.min(500, Math.max(0, Math.abs(dist) / innerHeight - 1) * 130);
     let t0;
     const frame = t => {
       t0 ??= t;
       const k = Math.min(1, (t - t0) / time);
-      jump(from + dist * ease(k));
-      if (k < 1) return requestAnimationFrame(frame);
+      jump(from + dist * (touch ? 1 - (1 - k) ** 3 : ease(k)));
+      if (k < 1) { raf = requestAnimationFrame(frame); return; }
       jump(slides[i].offsetTop);
-      root.style.scrollSnapType = ''; moving = false;
+      moving = false;
       Scene.hold(false); settle();
     };
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
   }
 
   const find = sel => {
@@ -70,6 +70,39 @@ const Deck = (() => {
     const push = pause || notch || mag > avg * 1.35 + 6;
     avg = pause ? mag : avg * .75 + mag * .25; last = t; prev = mag;
     if (!moving && push && mag >= 4) to(now + Math.sign(e.deltaY));
+  }
+
+  let grab = null;
+  function touchStart(e) {
+    if (grab?.live) return;
+    const p = e.touches[0];
+    grab = on && e.touches.length === 1 && !(visualViewport?.scale > 1.01) ? { x: p.clientX, y: p.clientY, live: false } : null;
+  }
+  function touchMove(e) {
+    if (!grab) return;
+    const p = e.touches[0];
+    if (!grab.live) {
+      const dx = Math.abs(p.clientX - grab.x), dy = Math.abs(p.clientY - grab.y);
+      if (e.touches.length > 1 || (dx > 8 && dx > dy)) { grab = null; return; }
+      if (dy < 6) return;
+      cancelAnimationFrame(raf); // um gesto novo pode interromper a troca anterior
+      moving = true; Scene.hold(true);
+      grab = { live: true, y: p.clientY, last: p.clientY, t: e.timeStamp, v: 0, top: scrollY };
+    }
+    if (e.cancelable) e.preventDefault();
+    const d = p.clientY - grab.y, dt = e.timeStamp - grab.t;
+    if (dt > 0) { grab.v = grab.v * .4 + (p.clientY - grab.last) / dt * .6; grab.t = e.timeStamp; }
+    grab.last = p.clientY;
+    if (d) slides[now - Math.sign(d)]?.classList.add('on');
+    const low = slides[Math.max(0, now - 1)].offsetTop, high = slides[Math.min(slides.length - 1, now + 1)].offsetTop;
+    jump(Math.max(low, Math.min(high, grab.top - d)));
+  }
+  function touchEnd(e) {
+    const g = grab; grab = null;
+    if (!g?.live) return;
+    const d = g.last - g.y, fast = e.timeStamp - g.t < 90 && Math.abs(g.v) > .3 && g.v * d > 0;
+    moving = false;
+    to(now - (e.type === 'touchend' && (fast || Math.abs(d) > innerHeight * .12) ? Math.sign(d) : 0), true);
   }
 
   function key(e) {
@@ -106,10 +139,17 @@ const Deck = (() => {
       peek();
       if (moving) return;
       const n = nearest(); if (n !== now) mark(n);
-      clearTimeout(rest); rest = setTimeout(settle, 160);
+      clearTimeout(rest); rest = setTimeout(() => {
+        // rolagem que não veio daqui (busca na página, foco) também termina alinhada
+        const typing = document.activeElement?.matches('input');
+        if (on && !typing && Math.abs(slides[now].offsetTop - scrollY) > 2) to(now); else settle();
+      }, 160);
     }, { passive: true });
     if (!still) addEventListener('wheel', wheel, { passive: false });
     addEventListener('keydown', key);
+    addEventListener('touchstart', touchStart, { passive: true });
+    addEventListener('touchmove', touchMove, { passive: false });
+    addEventListener('touchend', touchEnd); addEventListener('touchcancel', touchEnd);
     document.addEventListener('click', e => {
       const a = e.target.closest('a[href^="#"]'); if (!a) return;
       const n = find(a.hash); if (n < 0) return;
